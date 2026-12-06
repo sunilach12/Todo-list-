@@ -12,12 +12,13 @@ from sqlalchemy.orm import Session
 from fastapi.responses import FileResponse
 from .auth import current_user, hash_password, issue_token, verify_password
 from .config import settings
-from .db import Base, engine, get_db
+from .db import Base, engine, get_db, ensure_compatible_schema
 from .models import Category, FocusSession, Habit, HabitCompletion, PushSubscription, Reminder, Ringtone, Task, TaskCompletionEvent, User, UserPreference
 from .reminders import as_utc, schedule_task_reminders
 from .schemas import CategoryIn, Login, PreferenceIn, TaskIn, TaskOut, UserCreate
 
 Base.metadata.create_all(bind=engine)
+ensure_compatible_schema()
 app = FastAPI(title="Daymark API", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=[settings.frontend_origin], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 DEFAULT_CATEGORIES = ["College", "DSA", "Python", "Data Science", "Machine Learning", "Deep Learning", "AI Projects", "Personal", "Health and Fitness", "Communication and English", "Other"]

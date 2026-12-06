@@ -40,7 +40,8 @@ def process_due_reminders():
             status, detail = "skipped", "No push subscription or notifications disabled"
             if user and (not pref or pref.reminders_enabled):
                 subscriptions = db.scalars(select(PushSubscription).where(PushSubscription.user_id == user.id)).all()
-                payload = json.dumps({"title": "Daymark reminder", "body": task.title, "url": f"/?task={task.id}"})
+                category = db.get(__import__("app.models", fromlist=["Category"]).Category, task.category_id) if task.category_id else None
+                payload = json.dumps({"title": "Daymark reminder", "body": task.title, "description": task.description, "url": f"/?task={task.id}", "task_id": task.id, "reminder_id": reminder.id, "scheduled_at": task.due_at.isoformat() if task.due_at else reminder.fire_at.isoformat(), "category": category.name if category else "", "priority": task.priority, "ringtone_id": task.ringtone_id, "alarm": True})
                 if settings.vapid_private_key and settings.vapid_public_key and subscriptions:
                     status, detail = "sent", ""
                     for sub in subscriptions:
